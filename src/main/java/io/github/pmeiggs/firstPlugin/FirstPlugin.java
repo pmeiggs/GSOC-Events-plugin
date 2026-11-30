@@ -16,53 +16,28 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class FirstPlugin extends JavaPlugin {
 
     private PluginConfig pluginConfig;
+    private CombatTagTracker combatTagTracker;
+    private PvpToggle pvpToggle;
 
     @Override
     public void onEnable() {
         //Pass plugin config to loisteners
         pluginConfig = new PluginConfig(this);
-        pluginConfig.load();
+        pluginConfig.load(); //load pluginconfig
+        combatTagTracker = new CombatTagTracker(pluginConfig);
+        pvpToggle = new PvpToggle(this, combatTagTracker);
 
         // Plugin startup logic
         IO.println("[pm] Plugin Started properly");
-
-        CombatTagTracker combatTagTracker = new CombatTagTracker(pluginConfig);
-        PvpToggle pvpToggle = new PvpToggle(this, combatTagTracker);
-        getServer().getPluginManager().registerEvents(new CombatListener(this, pvpToggle, combatTagTracker), this);
-        getServer().getPluginManager().registerEvents(new WorldNerfListener(), this);
-        getServer().getPluginManager().registerEvents(new ConnectionListener(pluginConfig, pvpToggle), this);
-
-       
-        getServer().getPluginManager().registerEvents(new DroppedItemsListener(this, pvpToggle), this);
-        getServer().getPluginManager().registerEvents(new CrystalListener(pluginConfig), this);
-        getServer().getPluginManager().registerEvents(new NetheriteListener(pluginConfig), this);
-        getServer().getPluginManager().registerEvents(new VillagerTradeLockListener(this), this);
-        getServer().getPluginManager().registerEvents(new VillagerBreedingListener(this), this);
-        getServer().getPluginManager().registerEvents(new LibrarianBookPriceListener(pluginConfig), this);
-        getServer().getPluginManager().registerEvents(new EnchantmentCapListener(pluginConfig), this);
-
-        //register pvp toggle command
-        registerCommand("togglepvp", pvpToggle);
-        getServer().getPluginManager().registerEvents(new PvpDamageListener(pvpToggle), this);
-
-        //register heal command
-        registerCommand("heal", new HealCommand());
-
-        //register gamemode command shortcuts
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,event -> {
-            event.registrar().register(GamemodeCommands.create());
-        });
-        //hide invisible player kills
-        getServer().getPluginManager().registerEvents(new InvisibleKillListener(), this);
-
+        //listeners
+        loadListeners();
+        //enchants
         loadCustomEnchants();
-        //register maceblocker listener#
-        getServer().getPluginManager().registerEvents(new MaceEnchantListener(), this);
-        //register cartpvp listener
-        getServer().getPluginManager().registerEvents(new CartPvpListener(), this);
 
         //recipes
         loadRecipes();
+        //commands
+        loadCommands();
 
     }
 
@@ -86,6 +61,46 @@ public class FirstPlugin extends JavaPlugin {
 
     }
 
+    public void loadListeners() {//load listeners
+        getServer().getPluginManager().registerEvents(new CombatListener(this, pvpToggle, combatTagTracker), this);
+        getServer().getPluginManager().registerEvents(new WorldNerfListener(), this);
+        getServer().getPluginManager().registerEvents(new ConnectionListener(pluginConfig, pvpToggle), this);
+
+
+        getServer().getPluginManager().registerEvents(new DroppedItemsListener(this, pvpToggle), this);
+        getServer().getPluginManager().registerEvents(new CrystalListener(pluginConfig), this);
+        getServer().getPluginManager().registerEvents(new NetheriteListener(pluginConfig), this);
+        getServer().getPluginManager().registerEvents(new VillagerTradeLockListener(this), this);
+        getServer().getPluginManager().registerEvents(new VillagerBreedingListener(this), this);
+        getServer().getPluginManager().registerEvents(new LibrarianBookPriceListener(pluginConfig), this);
+        getServer().getPluginManager().registerEvents(new EnchantmentCapListener(pluginConfig), this);
+
+        //hide invisible player kills
+
+        getServer().getPluginManager().registerEvents(new InvisibleKillListener(), this);
+
+        //register maceblocker listener#
+        getServer().getPluginManager().registerEvents(new MaceEnchantListener(), this);
+        //register cartpvp listener
+        getServer().getPluginManager().registerEvents(new CartPvpListener(), this);
+        getServer().getPluginManager().registerEvents(new CommandListener(pvpToggle), this);
+        getServer().getPluginManager().registerEvents(new ClaimListener(pvpToggle), this);
+
+    }
+
+    public void loadCommands() {
+        //register pvp toggle command
+        registerCommand("togglepvp", pvpToggle);
+        getServer().getPluginManager().registerEvents(new PvpDamageListener(pvpToggle), this);
+
+        //register heal command
+        registerCommand("heal", new HealCommand());
+
+        //register gamemode command shortcuts
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,event -> {
+            event.registrar().register(GamemodeCommands.create());
+        });
+    }
     @Override
     public void onDisable() {
         // Plugin shutdown logic

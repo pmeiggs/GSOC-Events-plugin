@@ -9,10 +9,10 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.237-stable")
-    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.3:4.119.0")
-    testImplementation("io.papermc.paper:paper-api:26.3.build.237-stable")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.248-stable")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.3:4.130.0")
+    testImplementation("io.papermc.paper:paper-api:26.3.build.248-stable")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
