@@ -1,4 +1,4 @@
-package io.github.pmeiggs.firstPlugin.listeners;
+package io.github.pmeiggs.firstPlugin.listeners.combat;
 
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;

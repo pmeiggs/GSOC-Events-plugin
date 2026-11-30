@@ -1,6 +1,6 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -16,14 +16,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CommandListenerTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private PlayerMock player;
     private NamespacedKey pvpDisabledKey;
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         player = MockBukkit.getMock().addPlayer();
         pvpDisabledKey = new NamespacedKey(plugin, "pvp_disabled");
     }

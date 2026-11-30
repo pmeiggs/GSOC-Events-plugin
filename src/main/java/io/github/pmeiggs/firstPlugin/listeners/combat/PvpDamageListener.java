@@ -1,4 +1,4 @@
-package io.github.pmeiggs.firstPlugin.listeners;
+package io.github.pmeiggs.firstPlugin.listeners.combat;
 
 import io.github.pmeiggs.firstPlugin.commands.PvpToggle;
 import net.kyori.adventure.text.Component;

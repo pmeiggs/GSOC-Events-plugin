@@ -1,7 +1,7 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
 import io.github.pmeiggs.config.PluginConfig;
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NetheriteListenerTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private PluginConfig pluginConfig;
     
 
@@ -32,7 +32,7 @@ class NetheriteListenerTest {
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         pluginConfig = new PluginConfig(plugin);
     }
 
@@ -81,7 +81,7 @@ class NetheriteListenerTest {
 
 
 
-    private void setNetheriteSmithingEnabled(FirstPlugin plugin, PluginConfig pluginConfig, boolean enabled) {
+    private void setNetheriteSmithingEnabled(GSOCEvents plugin, PluginConfig pluginConfig, boolean enabled) {
         pluginConfig.setNetheriteSmithingEnabled(enabled);
     }
 

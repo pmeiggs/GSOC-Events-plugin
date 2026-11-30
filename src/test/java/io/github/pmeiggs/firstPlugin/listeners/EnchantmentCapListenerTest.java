@@ -1,6 +1,6 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
@@ -28,12 +28,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class EnchantmentCapListenerTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
     }
 
     @AfterEach

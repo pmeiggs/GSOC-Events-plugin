@@ -1,6 +1,6 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -22,13 +22,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VillagerTradeLockListenerTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private World world;
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         world = MockBukkit.getMock().addSimpleWorld("world");
     }
 

@@ -7,13 +7,14 @@ import io.github.pmeiggs.firstPlugin.combat.CombatTagTracker;
 import io.github.pmeiggs.firstPlugin.commands.shortcuts.GamemodeCommands;
 import io.github.pmeiggs.firstPlugin.listeners.*;
 
+import io.github.pmeiggs.firstPlugin.listeners.combat.*;
 import io.github.pmeiggs.firstPlugin.recipes.CustomMaceRecipe;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public class FirstPlugin extends JavaPlugin {
+public class GSOCEvents extends JavaPlugin {
 
     private PluginConfig pluginConfig;
     private CombatTagTracker combatTagTracker;

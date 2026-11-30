@@ -1,7 +1,7 @@
 name: first-plugin
 version: '${version}'
 
-main: io.github.pmeiggs.firstPlugin.FirstPlugin
+main: io.github.pmeiggs.firstPlugin.GSOCEvents
 api-version: '26.3'
 load: POSTWORLD
 description: "Test plugin for events in the server. Will likely handle other separate events too."

@@ -1,4 +1,4 @@
-package io.github.pmeiggs.firstPlugin.listeners;
+package io.github.pmeiggs.firstPlugin.listeners.combat;
 
 import io.github.pmeiggs.firstPlugin.commands.PvpToggle;
 import io.github.pmeiggs.firstPlugin.combat.CombatTagTracker;
@@ -11,7 +11,6 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;

@@ -14,13 +14,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 //checks that disabling and reenabling of custom enchantments through the config works correctly.
 class CustomEnchantmentConfigTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private PluginConfig pluginConfig;
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         pluginConfig = new PluginConfig(plugin);
     }
 

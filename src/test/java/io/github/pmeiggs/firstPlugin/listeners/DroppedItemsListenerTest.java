@@ -1,6 +1,6 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Item;
@@ -20,13 +20,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DroppedItemsListenerTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private NamespacedKey pvpDisabledKey;
 
     @BeforeEach
     void setup() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         pvpDisabledKey = new NamespacedKey(plugin, "pvp_disabled");
     }
 

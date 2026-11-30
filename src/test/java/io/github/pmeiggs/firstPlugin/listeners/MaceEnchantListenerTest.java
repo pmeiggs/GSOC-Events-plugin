@@ -1,6 +1,7 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
+import io.github.pmeiggs.firstPlugin.listeners.combat.MaceEnchantListener;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -18,12 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MaceEnchantListenerTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         plugin.getServer().getPluginManager().registerEvents(new MaceEnchantListener(), plugin);
     }
 

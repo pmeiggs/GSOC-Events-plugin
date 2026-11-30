@@ -1,6 +1,6 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -21,7 +21,7 @@ class VillagerBreedingListenerTest {
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        MockBukkit.load(FirstPlugin.class);
+        MockBukkit.load(GSOCEvents.class);
         world = MockBukkit.getMock().addSimpleWorld("world");
     }
 

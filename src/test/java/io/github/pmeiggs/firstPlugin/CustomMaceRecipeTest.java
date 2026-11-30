@@ -16,13 +16,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class CustomMaceRecipeTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private CustomMaceRecipe customMaceRecipe;
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         customMaceRecipe = new CustomMaceRecipe(plugin);
     }
 

@@ -1,6 +1,6 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.damage.DamageSource;
@@ -19,13 +19,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class InvisibleKillListenerTest {
 
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private PluginConfig pluginConfig;
 
     @BeforeEach
     void setup(){
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         pluginConfig = new PluginConfig(plugin);
     }
 

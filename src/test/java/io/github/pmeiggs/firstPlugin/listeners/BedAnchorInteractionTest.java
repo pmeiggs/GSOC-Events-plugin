@@ -1,6 +1,6 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.World;
@@ -22,13 +22,13 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BedAnchorInteractionTest {
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private PlayerMock player;
     private WorldMock world;
 
     @BeforeEach void setup() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         plugin.getConfig().set("crystalPvpEnabled", false);
         player = MockBukkit.getMock().addPlayer();
         world = (WorldMock) player.getWorld();

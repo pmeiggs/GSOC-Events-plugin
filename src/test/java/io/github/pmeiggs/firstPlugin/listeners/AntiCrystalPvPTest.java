@@ -3,7 +3,7 @@ package io.github.pmeiggs.firstPlugin.listeners;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.ExplosionResult;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -29,13 +29,13 @@ import java.util.List;
 
 public class AntiCrystalPvPTest {
     
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
     private PluginConfig pluginConfig;
 
     @BeforeEach 
     void setup(){
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
         pluginConfig = new PluginConfig(plugin);
     }
 
@@ -86,7 +86,7 @@ public class AntiCrystalPvPTest {
 
     }
 
-    private void setCPvPEnabled(FirstPlugin plugin, PluginConfig pluginConfig, boolean enabled){
+    private void setCPvPEnabled(GSOCEvents plugin, PluginConfig pluginConfig, boolean enabled){
         pluginConfig.setCrystalPvpEnabled(enabled);
     }
     //test if explisiojn is cancelled for the methiodsa

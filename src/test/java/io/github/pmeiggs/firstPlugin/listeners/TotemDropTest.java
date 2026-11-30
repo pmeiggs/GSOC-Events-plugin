@@ -1,6 +1,6 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.Material;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
@@ -19,11 +19,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TotemDropTest {
-    private FirstPlugin plugin;
+    private GSOCEvents plugin;
 
     @BeforeEach void setup() {
         MockBukkit.mock();
-        plugin = MockBukkit.load(FirstPlugin.class);
+        plugin = MockBukkit.load(GSOCEvents.class);
     }
 
     @AfterEach void cleanup() {

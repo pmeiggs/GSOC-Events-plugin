@@ -1,7 +1,7 @@
 package io.github.pmeiggs.firstPlugin.listeners;
 
 import io.github.pmeiggs.config.PluginConfig;
-import io.github.pmeiggs.firstPlugin.FirstPlugin;
+import io.github.pmeiggs.firstPlugin.GSOCEvents;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -26,7 +26,7 @@ class LibrarianBookPriceListenerTest {
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        FirstPlugin plugin = MockBukkit.load(FirstPlugin.class);
+        GSOCEvents plugin = MockBukkit.load(GSOCEvents.class);
         pluginConfig = new PluginConfig(plugin);
         world = MockBukkit.getMock().addSimpleWorld("world");
     }
