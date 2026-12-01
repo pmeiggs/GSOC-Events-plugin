@@ -9,6 +9,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.*;
@@ -87,24 +88,25 @@ public class CombatListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID playerId = event.getPlayer().getUniqueId();
-        combatTagTracker.remove(playerId);
-        restoreUsernameColour(playerId);
-
         Player player = event.getPlayer();
         if (isCombatTagged(player)) { //added functionality for combat logging
             player.setHealth(0);
         }
+        combatTagTracker.remove(playerId);
+        restoreUsernameColour(playerId);
     }
 
     @EventHandler
     public void onDamage(EntityDamageByEntityEvent event) {
         // Combat tagging for players
-        if (event.getEntity() instanceof Player victim && event.getDamager() instanceof Player attacker) {
-            long now = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
+        if (event.getEntity() instanceof Player victim
+                && event.getDamager() instanceof Player attacker) {
             tagPlayer(victim, now);
             tagPlayer(attacker, now);
-        } else if (event.getEntity() instanceof Player victim && event.getDamager() instanceof Arrow arrow && arrow.getShooter() instanceof Player attacker) {
-            long now = System.currentTimeMillis();
+        } else if (event.getEntity() instanceof Player victim
+                && event.getDamager() instanceof Projectile projectile
+                && projectile.getShooter() instanceof Player attacker) {
             tagPlayer(victim, now);
             tagPlayer(attacker, now);
         }
@@ -238,7 +240,7 @@ public class CombatListener implements Listener {
         }
 
         long now = System.currentTimeMillis();
-        long cooldownMs = plugin.getConfig().getLong("lungeCooldownMs");
+        long cooldownMs = plugin.getConfig().getLong("lungeCooldownMs", 30000);
         UUID playerId = player.getUniqueId();
 
         Long cooldownUntil = lungeCooldownUntil.get(playerId); //get from map, if null then no cooldown

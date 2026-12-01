@@ -78,7 +78,7 @@ public class GSOCEvents extends JavaPlugin {
 
         //hide invisible player kills
 
-        getServer().getPluginManager().registerEvents(new InvisibleKillListener(), this);
+        getServer().getPluginManager().registerEvents(new InvisibleKillListener(pluginConfig), this);
 
         //register maceblocker listener#
         getServer().getPluginManager().registerEvents(new MaceEnchantListener(), this);
