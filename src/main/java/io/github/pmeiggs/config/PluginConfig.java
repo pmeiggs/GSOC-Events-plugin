@@ -87,11 +87,7 @@ public class PluginConfig{
     }
 
     public boolean isInvisKilslEnabled(){
-        return plugin.getConfig().getBoolean("invisible-kills");
-    }
-
-    public void setInvisKillsEnabled(boolean enabled){
-        plugin.getConfig().set("invisible-kills", enabled);
+        return plugin.getConfig().getBoolean("invisible-kills.enabled");
     }
 
     public void reload(){

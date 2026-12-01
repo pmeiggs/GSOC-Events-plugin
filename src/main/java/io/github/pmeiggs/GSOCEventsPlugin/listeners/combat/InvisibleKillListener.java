@@ -10,6 +10,11 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 public class InvisibleKillListener implements Listener {
 
     private PluginConfig pluginConfig;
+
+    public InvisibleKillListener(PluginConfig pluginConfig) {
+        this.pluginConfig = pluginConfig;
+    }
+
     @EventHandler
     public void onInvisibleKill(PlayerDeathEvent event) {
         //check config if invisible kills are enabled

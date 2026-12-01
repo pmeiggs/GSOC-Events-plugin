@@ -3,6 +3,7 @@ package io.github.pmeiggs.GSOCEventsPlugin.listeners.combat;
 import io.github.pmeiggs.GSOCEventsPlugin.commands.PvpToggle;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -28,6 +29,18 @@ public class PvpDamageListener implements Listener {
         } else if (event.getDamager() instanceof Projectile projectile
                 && projectile.getShooter() instanceof Player shooter) {
             checkPvp(event, shooter, attacked); 
+        }
+    }
+    @EventHandler //cancel tnt damage if pvp is disabled
+    public void onEntityDamage(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player attacked)
+                || !pvpToggle.isPvpDisabled(attacked)) {
+            return;
+        }
+
+        EntityType damagerType = event.getDamager().getType();
+        if (damagerType == EntityType.TNT || damagerType == EntityType.TNT_MINECART) {
+            event.setCancelled(true);
         }
     }
 

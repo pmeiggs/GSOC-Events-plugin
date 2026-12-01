@@ -5,6 +5,7 @@ import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.entity.VillagerAcquireTradeEvent;
 import org.bukkit.event.entity.VillagerCareerChangeEvent;
 import org.bukkit.persistence.PersistentDataType;
@@ -20,17 +21,36 @@ public class VillagerTradeLockListener implements Listener {
     @EventHandler
     public void onAcquireTrade(VillagerAcquireTradeEvent event) {
         if (event.getEntity() instanceof Villager villager) {
+            if (!villager.isAdult()) {
+                return;
+            }
+
             lockTrades(villager);
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onCareerChange(VillagerCareerChangeEvent event) {
         Villager villager = event.getEntity();
+        if (!villager.isAdult()) {
+            return;
+        }
+
         if (hasLockedTrades(villager) || !villager.getRecipes().isEmpty()) {
             lockTrades(villager);
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onZombieCured(EntityTransformEvent event) {
+        if (event.getTransformReason() != EntityTransformEvent.TransformReason.CURED
+                || !(event.getTransformedEntity() instanceof Villager villager)) {
+            return;
+        }
+        villager.getPersistentDataContainer().remove(lockedTradesKey);
+        villager.setRecipes(java.util.List.of());
+        villager.setProfession(Villager.Profession.NONE);
     }
 
     private boolean hasLockedTrades(Villager villager) {
