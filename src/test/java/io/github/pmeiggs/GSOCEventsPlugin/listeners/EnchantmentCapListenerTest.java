@@ -1,6 +1,7 @@
 package io.github.pmeiggs.GSOCEventsPlugin.listeners;
 
 import io.github.pmeiggs.GSOCEventsPlugin.GSOCEvents;
+import io.github.pmeiggs.config.PluginConfig;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
@@ -29,11 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class EnchantmentCapListenerTest {
 
     private GSOCEvents plugin;
+    private PluginConfig pluginConfig;
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
         plugin = MockBukkit.load(GSOCEvents.class);
+        pluginConfig = new PluginConfig(plugin);
     }
 
     @AfterEach
@@ -42,7 +45,7 @@ class EnchantmentCapListenerTest {
     }
 
     @Test
-    void enchantingTableOffersAreCappedAtLevel3() {
+    void enchantingTableOffersUseConfiguredLevelCaps() {
         Player player = MockBukkit.getMock().addPlayer();
         ItemStack item = new ItemStack(Material.DIAMOND_SWORD);
 
@@ -53,7 +56,7 @@ class EnchantmentCapListenerTest {
                 null,
                 item,
                 new org.bukkit.enchantments.EnchantmentOffer[]{
-                        new org.bukkit.enchantments.EnchantmentOffer(Enchantment.SHARPNESS, 5, 30),
+                        new org.bukkit.enchantments.EnchantmentOffer(Enchantment.SHARPNESS, 7, 30),
                         new org.bukkit.enchantments.EnchantmentOffer(Enchantment.PROTECTION, 4, 30),
                         new org.bukkit.enchantments.EnchantmentOffer(Enchantment.UNBREAKING, 3, 10)
                 },
@@ -62,8 +65,8 @@ class EnchantmentCapListenerTest {
 
         plugin.getServer().getPluginManager().callEvent(event);
 
-        assertEquals(3, event.getOffers()[0].getEnchantmentLevel());
-        assertEquals(3, event.getOffers()[1].getEnchantmentLevel());
+        assertEquals(pluginConfig.getMaxSharpnessLevel(), event.getOffers()[0].getEnchantmentLevel());
+        assertEquals(pluginConfig.getMaxProtectionLevel(), event.getOffers()[1].getEnchantmentLevel());
         assertEquals(3, event.getOffers()[2].getEnchantmentLevel());
     }
 
@@ -73,7 +76,7 @@ class EnchantmentCapListenerTest {
         ItemStack item = new ItemStack(Material.DIAMOND_SWORD);
 
         Map<Enchantment, Integer> enchantsToAdd = new HashMap<>();
-        enchantsToAdd.put(Enchantment.SHARPNESS, 5);
+        enchantsToAdd.put(Enchantment.SHARPNESS, 7);
         enchantsToAdd.put(Enchantment.PROTECTION, 4);
 
         EnchantItemEvent event = new EnchantItemEvent(
@@ -89,21 +92,22 @@ class EnchantmentCapListenerTest {
         );
         plugin.getServer().getPluginManager().callEvent(event);
 
-        assertEquals(3, event.getEnchantsToAdd().get(Enchantment.SHARPNESS));
-        assertEquals(3, event.getEnchantsToAdd().get(Enchantment.PROTECTION));
+        assertEquals(pluginConfig.getMaxSharpnessLevel(), event.getEnchantsToAdd().get(Enchantment.SHARPNESS));
+        assertEquals(pluginConfig.getMaxProtectionLevel(), event.getEnchantsToAdd().get(Enchantment.PROTECTION));
     }
 
     @Test
-    void anvilCombinationsAreCappedAtLevel3() {
+    void anvilCombinationsUseConfiguredLevelCaps() {
         Player player = MockBukkit.getMock().addPlayer();
         
         ItemStack result = new ItemStack(Material.DIAMOND_SWORD);
-        result.addUnsafeEnchantment(Enchantment.SHARPNESS, 5);
+        result.addUnsafeEnchantment(Enchantment.SHARPNESS, 7);
 
         PrepareAnvilEvent event = new PrepareAnvilEvent(null, result);
         plugin.getServer().getPluginManager().callEvent(event);
 
-        assertEquals(3, event.getResult().getEnchantmentLevel(Enchantment.SHARPNESS));
+        assertEquals(pluginConfig.getMaxSharpnessLevel(),
+                event.getResult().getEnchantmentLevel(Enchantment.SHARPNESS));
     }
 
     @Test
@@ -123,14 +127,15 @@ class EnchantmentCapListenerTest {
         plugin.getServer().getPluginManager().callEvent(event);
 
         EnchantmentStorageMeta resultMeta = (EnchantmentStorageMeta) event.getRecipe().getResult().getItemMeta();
-        assertEquals(3, resultMeta.getStoredEnchantLevel(Enchantment.PROTECTION));
+        assertEquals(pluginConfig.getMaxProtectionLevel(),
+                resultMeta.getStoredEnchantLevel(Enchantment.PROTECTION));
     }
 
     @Test
     void inventorySafeguardClampsIllegalEnchantments() {
         Player player = MockBukkit.getMock().addPlayer();
         ItemStack illegalItem = new ItemStack(Material.DIAMOND_SWORD);
-        illegalItem.addUnsafeEnchantment(Enchantment.SHARPNESS, 5);
+        illegalItem.addUnsafeEnchantment(Enchantment.SHARPNESS, 7);
 
         player.getInventory().setItemInMainHand(illegalItem);
 
@@ -144,6 +149,7 @@ class EnchantmentCapListenerTest {
 
         plugin.getServer().getPluginManager().callEvent(event);
 
-        assertEquals(3, player.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SHARPNESS));
+        assertEquals(pluginConfig.getMaxSharpnessLevel(),
+                player.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SHARPNESS));
     }
 }

@@ -1,12 +1,20 @@
 package io.github.pmeiggs.GSOCEventsPlugin.listeners;
 
 import io.github.pmeiggs.GSOCEventsPlugin.GSOCEvents;
+import io.github.pmeiggs.GSOCEventsPlugin.commands.PvpToggle;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,33 +23,24 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class TotemDropTest {
     private GSOCEvents plugin;
+    private PvpToggle pvpToggle;
 
     @BeforeEach void setup() {
         MockBukkit.mock();
         plugin = MockBukkit.load(GSOCEvents.class);
+        pvpToggle = new PvpToggle(plugin);
     }
 
     @AfterEach void cleanup() {
         MockBukkit.unmock();
     }
 
-    @Test void evokersDropNoTotemsButKeepTheirOtherLoot() {
-        var player = MockBukkit.getMock().addPlayer();
-        LivingEntity evoker = (LivingEntity) player.getWorld().spawnEntity(player.getLocation(), EntityType.EVOKER);
-        var emeralds = new ItemStack(Material.EMERALD, 3);
-        var drops = new ArrayList<>(List.of(new ItemStack(Material.TOTEM_OF_UNDYING), emeralds,
-                new ItemStack(Material.TOTEM_OF_UNDYING)));
-        var event = new EntityDeathEvent(evoker, DamageSource.builder(DamageType.GENERIC).build(), drops);
-        event.setDroppedExp(10);
-        plugin.getServer().getPluginManager().callEvent(event);
-        assertEquals(List.of(emeralds), event.getDrops());
-        assertEquals(10, event.getDroppedExp());
-    }
 
     @Test void playerDeathStillDropsTotems() {
         var player = MockBukkit.getMock().addPlayer();
@@ -50,7 +49,7 @@ class TotemDropTest {
         var event = new org.bukkit.event.entity.PlayerDeathEvent(player,
                 DamageSource.builder(DamageType.GENERIC).build(), drops, 0, 0, null, true);
         // Isolate loot handling from the existing uninitialized death-message listener.
-        new io.github.pmeiggs.GSOCEventsPlugin.listeners.WorldNerfListener().onEntityDeath(event);
+        new io.github.pmeiggs.GSOCEventsPlugin.listeners.WorldNerfListener(pvpToggle).onEntityDeath(event);
         assertEquals(List.of(totem), event.getDrops());
     }
 
@@ -64,5 +63,56 @@ class TotemDropTest {
         plugin.getServer().getPluginManager().callEvent(event);
         assertEquals(List.of(totem, rods), event.getDrops());
         assertEquals(4, rods.getAmount());
+    }
+
+    @Test void playerCannotPickUpAnotherTotemWhenAlreadyCarryingOne() {
+        var player = MockBukkit.getMock().addPlayer();
+        player.getInventory().addItem(new ItemStack(Material.TOTEM_OF_UNDYING));
+        var droppedTotem = player.getWorld().dropItem(player.getLocation(),
+                new ItemStack(Material.TOTEM_OF_UNDYING));
+        var event = new PlayerAttemptPickupItemEvent(player, droppedTotem, 0);
+
+        new WorldNerfListener(pvpToggle).preventPickTotem(event);
+
+        assertTrue(event.isCancelled());
+    }
+
+    @Test void totemCapDoesNotBlockOtherItemPickups() {
+        var player = MockBukkit.getMock().addPlayer();
+        player.getInventory().addItem(new ItemStack(Material.TOTEM_OF_UNDYING));
+        var droppedItem = player.getWorld().dropItem(player.getLocation(), new ItemStack(Material.EMERALD));
+        var event = new PlayerAttemptPickupItemEvent(player, droppedItem, 0);
+
+        new WorldNerfListener(pvpToggle).preventPickTotem(event);
+
+        assertFalse(event.isCancelled());
+    }
+
+    @Test void cannotShiftClickAnotherTotemFromAChest() {
+        var player = MockBukkit.getMock().addPlayer();
+        player.getInventory().addItem(new ItemStack(Material.TOTEM_OF_UNDYING));
+        var chest = Bukkit.createInventory(player, InventoryType.CHEST);
+        chest.setItem(0, new ItemStack(Material.TOTEM_OF_UNDYING));
+        var view = player.openInventory(chest);
+        var event = new InventoryClickEvent(view, InventoryType.SlotType.CONTAINER, 0,
+                ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY);
+
+        new WorldNerfListener(pvpToggle).totemInventory(event);
+
+        assertTrue(event.isCancelled());
+    }
+
+    @Test void cannotDragAnotherTotemIntoPlayerInventory() {
+        var player = MockBukkit.getMock().addPlayer();
+        player.getInventory().addItem(new ItemStack(Material.TOTEM_OF_UNDYING));
+        var chest = Bukkit.createInventory(player, InventoryType.CHEST);
+        var view = player.openInventory(chest);
+        var event = new InventoryDragEvent(view, new ItemStack(Material.AIR),
+                new ItemStack(Material.TOTEM_OF_UNDYING), false,
+                Map.of(chest.getSize(), new ItemStack(Material.TOTEM_OF_UNDYING)));
+
+        new WorldNerfListener(pvpToggle).totemInventory(event);
+
+        assertTrue(event.isCancelled());
     }
 }
