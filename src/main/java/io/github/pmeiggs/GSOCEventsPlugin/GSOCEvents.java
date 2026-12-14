@@ -64,7 +64,7 @@ public class GSOCEvents extends JavaPlugin {
 
     public void loadListeners() {//load listeners
         getServer().getPluginManager().registerEvents(new CombatListener(this, pvpToggle, combatTagTracker), this);
-        getServer().getPluginManager().registerEvents(new WorldNerfListener(), this);
+        getServer().getPluginManager().registerEvents(new WorldNerfListener(pvpToggle), this);
         getServer().getPluginManager().registerEvents(new ConnectionListener(pluginConfig, pvpToggle), this);
 
 
