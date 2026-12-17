@@ -185,10 +185,11 @@ public class CombatListener implements Listener {
             if(pvpToggle.isPvpDisabled(player)) {
                 return;
             }
-            if (type != null && (type.equals(PotionEffectType.POISON) ||
-                    type.equals(PotionEffectType.WEAKNESS) ||
-                    type.equals(PotionEffectType.SLOWNESS) ||
-                    type.equals(PotionEffectType.SLOW_FALLING))) {
+            if (type != null && (type.equals(PotionEffectType.POISON)
+                    || type.equals(PotionEffectType.WEAKNESS)
+                    || type.equals(PotionEffectType.SLOWNESS)
+                    || type.equals(PotionEffectType.SLOW_FALLING)
+                    || type.equals(PotionEffectType.RESISTANCE))) {
                 event.setCancelled(true);
             }
         }
@@ -199,13 +200,34 @@ public class CombatListener implements Listener {
         if (!(event.getDamager() instanceof Player player)) {
             return;
         }
+
+        if (!(event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK)) {
+            return;
+        }
         //get item in main hand of player
         if (player.getInventory().getItemInMainHand().getType() != Material.MACE) {
             return;
         }
         //set damage cap of mace at 8 hearts
-        if ((event.getFinalDamage() > 16)) {
-            event.setDamage(event.getDamage() * (16/event.getFinalDamage()));
+        double cap = 16.0;
+        double originalDamage = event.getDamage();
+
+        if (event.getFinalDamage() > cap) {//this implementation of binary search is needed bc setDamage() reapplies the damage reducitonm from armror
+            double low = 0.0;
+            double high = originalDamage;
+
+            for (int i = 0; i < 16; i++) {
+                double candidate = (low + high) / 2.0;
+                event.setDamage(candidate);
+
+                if (event.getFinalDamage() > cap) {
+                    high = candidate;
+                } else {
+                    low = candidate;
+                }
+            }
+
+            event.setDamage(low); // low was checked to be at or under the cap
         }
     }
 

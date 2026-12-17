@@ -63,8 +63,9 @@ public class WorldNerfListener implements Listener {
         }
         boolean clickedTotem = isTotem(event.getCurrentItem());
         boolean cursorTotem = isTotem(event.getCursor());
+        boolean hasInventoryTotem = hasTotemInInventory(player);
         if ((clickedInventory != player.getInventory() && clickedTotem)
-                || (clickedInventory == player.getInventory() && cursorTotem)) {
+                || (clickedInventory == player.getInventory() && cursorTotem && hasInventoryTotem)) {
             event.setCancelled(true);
         }
     }
@@ -72,7 +73,7 @@ public class WorldNerfListener implements Listener {
     @EventHandler
     public void totemInventory(InventoryDragEvent event) {
         if (!(event.getWhoClicked() instanceof Player player) || pvpToggle.isPvpDisabled(player)
-                || !hasTotem(player)) {
+                || !hasTotemInInventory(player)) {
             return;
         }
 
@@ -85,8 +86,12 @@ public class WorldNerfListener implements Listener {
     }
 
     private boolean hasTotem(Player player) {
+        return hasTotemInInventory(player) || isTotem(player.getItemOnCursor());
+    }
+
+    private boolean hasTotemInInventory(Player player) {
         return player.getInventory().contains(Material.TOTEM_OF_UNDYING)
-                || isTotem(player.getItemOnCursor());
+                || isTotem(player.getInventory().getItemInOffHand());
     }
 
     private boolean isTotem(ItemStack item) {

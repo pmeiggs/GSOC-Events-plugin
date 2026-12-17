@@ -63,11 +63,10 @@ public class GSOCEvents extends JavaPlugin {
     }
 
     public void loadListeners() {//load listeners
+        getServer().getOnlinePlayers().forEach(pvpToggle::refreshClaimPermissions);
         getServer().getPluginManager().registerEvents(new CombatListener(this, pvpToggle, combatTagTracker), this);
         getServer().getPluginManager().registerEvents(new WorldNerfListener(pvpToggle), this);
         getServer().getPluginManager().registerEvents(new ConnectionListener(pluginConfig, pvpToggle), this);
-
-
         getServer().getPluginManager().registerEvents(new DroppedItemsListener(this, pvpToggle), this);
         getServer().getPluginManager().registerEvents(new CrystalListener(pluginConfig), this);
         getServer().getPluginManager().registerEvents(new NetheriteListener(pluginConfig), this);
@@ -84,8 +83,6 @@ public class GSOCEvents extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MaceEnchantListener(), this);
         //register cartpvp listener
         getServer().getPluginManager().registerEvents(new CartPvpListener(), this);
-        getServer().getPluginManager().registerEvents(new CommandListener(pvpToggle), this);
-        getServer().getPluginManager().registerEvents(new ClaimListener(pvpToggle), this);
 
     }
 
@@ -104,6 +101,7 @@ public class GSOCEvents extends JavaPlugin {
     }
     @Override
     public void onDisable() {
+        pvpToggle.clearClaimPermissionAttachments();
         // Plugin shutdown logic
         IO.println("[pm] Plugin Stopped properly");
     }
