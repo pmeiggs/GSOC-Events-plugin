@@ -6,6 +6,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Villager;
+import org.bukkit.entity.ZombieVillager;
+import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.entity.VillagerAcquireTradeEvent;
 import org.bukkit.event.entity.VillagerCareerChangeEvent;
 import org.bukkit.inventory.ItemStack;
@@ -17,6 +19,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -63,6 +66,70 @@ class VillagerTradeLockListenerTest {
         villager.setRecipes(List.of(new MerchantRecipe(new ItemStack(Material.EMERALD), 10)));
 
         assertTrue(careerChange(villager).isCancelled());
+    }
+
+    @Test
+    void careerChangeIsBlockedAfterVillagerObtainsProfession() {
+        Villager villager = createVillager();
+        villager.setProfession(Villager.Profession.LIBRARIAN);
+
+        assertFalse(careerChange(villager).isCancelled());
+        assertTrue(careerChange(villager).isCancelled());
+    }
+
+    @Test
+    void curingNaturalZombieVillagerClearsProfessionAndTrades() {
+        Villager villager = createVillager();
+        MerchantRecipe recipe = new MerchantRecipe(new ItemStack(Material.EMERALD), 10);
+        villager.setProfession(Villager.Profession.LIBRARIAN);
+        villager.setRecipes(List.of(recipe));
+        ZombieVillager zombieVillager = world.spawn(
+                new Location(world, 1, 64, 0), ZombieVillager.class
+        );
+
+        EntityTransformEvent event = new EntityTransformEvent(
+                zombieVillager,
+                List.of(villager),
+                EntityTransformEvent.TransformReason.CURED
+        );
+        Bukkit.getPluginManager().callEvent(event);
+
+        assertEquals(Villager.Profession.NONE, villager.getProfession());
+        assertTrue(villager.getRecipes().isEmpty());
+        assertFalse(careerChange(villager).isCancelled());
+        assertTrue(careerChange(villager).isCancelled());
+    }
+
+    @Test
+    void curingZombieVillagerConvertedFromVillagerPreservesProfessionAndTrades() {
+        Villager originalVillager = createVillager();
+        originalVillager.setProfession(Villager.Profession.LIBRARIAN);
+        originalVillager.setRecipes(List.of(
+                new MerchantRecipe(new ItemStack(Material.EMERALD), 10)
+        ));
+        ZombieVillager zombieVillager = world.spawn(
+                new Location(world, 1, 64, 0), ZombieVillager.class
+        );
+
+        Bukkit.getPluginManager().callEvent(new EntityTransformEvent(
+                originalVillager,
+                List.of(zombieVillager),
+                EntityTransformEvent.TransformReason.INFECTION
+        ));
+
+        Villager curedVillager = createVillager();
+        curedVillager.setProfession(Villager.Profession.LIBRARIAN);
+        curedVillager.setRecipes(originalVillager.getRecipes());
+        Bukkit.getPluginManager().callEvent(new EntityTransformEvent(
+                zombieVillager,
+                List.of(curedVillager),
+                EntityTransformEvent.TransformReason.CURED
+        ));
+
+        assertEquals(Villager.Profession.LIBRARIAN, curedVillager.getProfession());
+        assertEquals(1, curedVillager.getRecipes().size());
+        assertEquals(Material.EMERALD, curedVillager.getRecipes().get(0).getResult().getType());
+        assertTrue(careerChange(curedVillager).isCancelled());
     }
 
     private Villager createVillager() {

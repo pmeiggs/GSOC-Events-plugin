@@ -74,7 +74,7 @@ public class GSOCEvents extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new VillagerBreedingListener(this), this);
         getServer().getPluginManager().registerEvents(new LibrarianBookPriceListener(pluginConfig), this);
         getServer().getPluginManager().registerEvents(new EnchantmentCapListener(pluginConfig), this);
-
+        getServer().getPluginManager().registerEvents(new VillagerRerollListener(this), this);
         //hide invisible player kills
 
         getServer().getPluginManager().registerEvents(new InvisibleKillListener(pluginConfig), this);
