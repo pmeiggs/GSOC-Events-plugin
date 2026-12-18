@@ -102,6 +102,21 @@ class TotemDropTest {
         assertTrue(event.isCancelled());
     }
 
+    @Test void canMoveTheOnlyTotemWithinThePlayerInventory() {
+        var player = MockBukkit.getMock().addPlayer();
+        var chest = Bukkit.createInventory(player, InventoryType.CHEST);
+        var view = player.openInventory(chest);
+        var totem = new ItemStack(Material.TOTEM_OF_UNDYING);
+        player.setItemOnCursor(totem);
+        var event = new InventoryClickEvent(view, InventoryType.SlotType.CONTAINER,
+                chest.getSize(), ClickType.LEFT, InventoryAction.PLACE_ALL);
+        event.setCursor(totem);
+
+        new WorldNerfListener(pvpToggle).totemInventory(event);
+
+        assertFalse(event.isCancelled());
+    }
+
     @Test void cannotDragAnotherTotemIntoPlayerInventory() {
         var player = MockBukkit.getMock().addPlayer();
         player.getInventory().addItem(new ItemStack(Material.TOTEM_OF_UNDYING));
@@ -114,5 +129,18 @@ class TotemDropTest {
         new WorldNerfListener(pvpToggle).totemInventory(event);
 
         assertTrue(event.isCancelled());
+    }
+
+    @Test void canDragTheOnlyTotemIntoPlayerInventory() {
+        var player = MockBukkit.getMock().addPlayer();
+        var chest = Bukkit.createInventory(player, InventoryType.CHEST);
+        var view = player.openInventory(chest);
+        var totem = new ItemStack(Material.TOTEM_OF_UNDYING);
+        var event = new InventoryDragEvent(view, totem, new ItemStack(Material.AIR),
+                false, Map.of(chest.getSize(), totem));
+
+        new WorldNerfListener(pvpToggle).totemInventory(event);
+
+        assertFalse(event.isCancelled());
     }
 }

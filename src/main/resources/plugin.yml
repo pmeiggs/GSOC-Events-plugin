@@ -5,6 +5,7 @@ main: io.github.pmeiggs.GSOCEventsPlugin.GSOCEvents
 api-version: '26.3'
 load: POSTWORLD
 description: "Test plugin for events in the server. Will likely handle other separate events too."
+softdepend: [GriefPrevention]
 permissions:
   firstplugin.heal:
     description: Allows the player to heal themselves to max everything.

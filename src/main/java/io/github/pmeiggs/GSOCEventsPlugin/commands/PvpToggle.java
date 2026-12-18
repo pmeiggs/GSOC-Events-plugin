@@ -9,21 +9,31 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionAttachment;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 public class PvpToggle implements BasicCommand {
     private static final long TOGGLE_COOLDOWN_MS = 5L * 24 * 60 * 60 * 1000;
+    private static final String CLAIM_PERMISSION_PREFIX = "griefprevention.";
 
+    private final JavaPlugin plugin;
     private final NamespacedKey pvpDisabledKey;
     private final NamespacedKey lastToggleKey;
     private final CombatTagTracker combatTagTracker;
+    private final Map<UUID, PermissionAttachment> claimPermissionAttachments = new HashMap<>();
 
     public PvpToggle(JavaPlugin plugin) {
         this(plugin, new CombatTagTracker());
     }
 
     public PvpToggle(JavaPlugin plugin, CombatTagTracker combatTagTracker) {
+        this.plugin = plugin;
         this.pvpDisabledKey = new NamespacedKey(plugin, "pvp_disabled");
         this.lastToggleKey = new NamespacedKey(plugin, "pvp_toggle_last_used");
         this.combatTagTracker = combatTagTracker;
@@ -73,6 +83,7 @@ public class PvpToggle implements BasicCommand {
         } else {
             player.getPersistentDataContainer().remove(pvpDisabledKey);
         }
+        refreshClaimPermissions(player);
         player.getPersistentDataContainer().set(lastToggleKey, PersistentDataType.LONG, now);
         //send msg as feedback for when pvp is on or off
         player.sendMessage(Component.text(nowDisabled ? "PvP is now off. You can now claim land." : "PvP is now on. All your claims have been removed.")
@@ -81,14 +92,48 @@ public class PvpToggle implements BasicCommand {
         updatePlayerListName(player);
 
         if (!nowDisabled) {
-            String removeClamsCommand = "sz removeall " + player.getName() + " confirm"; //this is the command for the plugin we're gonna use
+            String removeClamsCommand = "deleteallclaims  " + player.getName(); //this is the command for the plugin we're gonna use
 
             Bukkit.dispatchCommand(
                     Bukkit.getConsoleSender(),
                     removeClamsCommand
             );
+
         }
     }
+
+    public void refreshClaimPermissions(Player player) {
+        if (isPvpDisabled(player)) {
+            clearClaimPermissionAttachment(player);
+            return;
+        }
+
+        PermissionAttachment attachment = claimPermissionAttachments.computeIfAbsent(
+                player.getUniqueId(), ignored -> player.addAttachment(plugin));
+        for (Permission permission : Bukkit.getPluginManager().getPermissions()) {
+            String permissionName = permission.getName();
+            if (permissionName.startsWith(CLAIM_PERMISSION_PREFIX)) {
+                attachment.setPermission(permissionName, false);
+            }
+        }
+    }
+
+    public void clearClaimPermissionAttachment(Player player) {
+        removeClaimPermissionAttachment(player.getUniqueId());
+    }
+
+    public void clearClaimPermissionAttachments() {
+        claimPermissionAttachments.values().forEach(PermissionAttachment::remove);
+        claimPermissionAttachments.clear();
+    }
+
+    private void removeClaimPermissionAttachment(UUID playerId) {
+        PermissionAttachment attachment = claimPermissionAttachments.remove(playerId);
+        if (attachment != null) {
+            attachment.remove();
+        }
+    }
+
     //fortmat tikme remainiong on cd to send in playuer msg
     private String formatRemaining(long remainingMs) {
         long minutes = (remainingMs + 59_999) / 60_000;
