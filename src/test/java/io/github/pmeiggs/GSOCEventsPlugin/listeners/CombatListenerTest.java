@@ -59,28 +59,31 @@ class CombatListenerTest {
     }
 
     @Test
-    void playerDamageTurnsChatAndTabNamesRedAndRestoresThemAfterCooldown() {
+    void playerDamageDoesNotChangeChatOrTabNames() {
         Player attacker = MockBukkit.getMock().addPlayer();
         Player victim = MockBukkit.getMock().addPlayer();
         Component originalChatName = Component.text("Chat name", NamedTextColor.BLUE);
         Component originalTabName = Component.text("Tab name", NamedTextColor.GREEN);
         attacker.displayName(originalChatName);
         attacker.playerListName(originalTabName);
+        victim.displayName(originalChatName);
+        victim.playerListName(originalTabName);
 
         damage(attacker, victim);
 
-        assertEquals(NamedTextColor.RED, attacker.displayName().color());
-        assertEquals(NamedTextColor.RED, attacker.playerListName().color());
-        assertEquals(NamedTextColor.RED, victim.displayName().color());
-        assertEquals(NamedTextColor.RED, victim.playerListName().color());
+        assertEquals(originalChatName, attacker.displayName());
+        assertEquals(originalTabName, attacker.playerListName());
+        assertEquals(originalChatName, victim.displayName());
+        assertEquals(originalTabName, victim.playerListName());
+        assertTrue(interactionIsDenied(interact(attacker, Material.ENDER_PEARL, Action.RIGHT_CLICK_AIR)));
 
         MockBukkit.getMock().getScheduler().performTicks(299);
-        assertEquals(NamedTextColor.RED, attacker.displayName().color());
+        assertEquals(originalChatName, attacker.displayName());
 
         MockBukkit.getMock().getScheduler().performOneTick();
         assertEquals(originalChatName, attacker.displayName());
         assertEquals(originalTabName, attacker.playerListName());
-        assertNull(victim.displayName().color());
+        assertFalse(interactionIsDenied(interact(attacker, Material.ENDER_PEARL, Action.RIGHT_CLICK_AIR)));
     }
 
     @Test
@@ -95,13 +98,15 @@ class CombatListenerTest {
         damage(attacker, victim);
 
         MockBukkit.getMock().getScheduler().performTicks(100);
-        assertEquals(NamedTextColor.RED, attacker.displayName().color());
+        assertEquals(NamedTextColor.BLUE, attacker.displayName().color());
+        assertTrue(interactionIsDenied(interact(attacker, Material.ENDER_PEARL, Action.RIGHT_CLICK_AIR)));
 
         MockBukkit.getMock().getScheduler().performTicks(199);
-        assertEquals(NamedTextColor.RED, attacker.displayName().color());
+        assertTrue(interactionIsDenied(interact(attacker, Material.ENDER_PEARL, Action.RIGHT_CLICK_AIR)));
 
         MockBukkit.getMock().getScheduler().performOneTick();
         assertEquals(NamedTextColor.BLUE, attacker.displayName().color());
+        assertFalse(interactionIsDenied(interact(attacker, Material.ENDER_PEARL, Action.RIGHT_CLICK_AIR)));
     }
 
     @Test
@@ -118,8 +123,8 @@ class CombatListenerTest {
         plugin.getServer().getPluginManager().callEvent(new EntityDamageByEntityEvent(
                 arrow, victim, EntityDamageEvent.DamageCause.PROJECTILE, 1));
 
-        assertEquals(NamedTextColor.RED, attacker.displayName().color());
-        assertEquals(NamedTextColor.RED, victim.displayName().color());
+        assertNull(attacker.displayName().color());
+        assertNull(victim.displayName().color());
 
         EntityShootBowEvent bowShoot = new EntityShootBowEvent(attacker, bow, arrow, 1);
         plugin.getServer().getPluginManager().callEvent(bowShoot);
@@ -206,7 +211,7 @@ class CombatListenerTest {
     }
 
     @Test
-    void quittingDuringCombatRestoresSavedNames() {
+    void quittingDuringCombatKeepsNamesAndClearsCombatTag() {
         Player attacker = MockBukkit.getMock().addPlayer();
         Player victim = MockBukkit.getMock().addPlayer();
         Component originalName = Component.text("Player", NamedTextColor.BLUE);

@@ -171,9 +171,9 @@ public class PvpToggle implements BasicCommand {
         source.getSender().sendMessage(Component.text("Reset the PvP toggle cooldown for " + target.getName() + "."));
     }
     public void updatePlayerListName(Player player) {
-        boolean pvpOn = !isPvpDisabled(player);
+        boolean pvpOff = isPvpDisabled(player);
 
-        NamedTextColor color = pvpOn ? NamedTextColor.RED : NamedTextColor.WHITE;
+        NamedTextColor color = pvpOff ? NamedTextColor.GREEN : NamedTextColor.WHITE;
         player.playerListName(Component.text(player.getName(), color));
     }
 }

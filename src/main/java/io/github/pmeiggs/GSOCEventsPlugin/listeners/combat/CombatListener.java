@@ -4,7 +4,6 @@ import io.github.pmeiggs.GSOCEventsPlugin.commands.PvpToggle;
 import io.github.pmeiggs.GSOCEventsPlugin.combat.CombatTagTracker;
 import io.papermc.paper.event.entity.EntityLungeEvent;
 import org.bukkit.Material;
-import org.bukkit.Bukkit;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Item;
@@ -17,9 +16,6 @@ import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextColor;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashMap;
@@ -29,8 +25,6 @@ import java.util.UUID;
 public class CombatListener implements Listener {
 
     private final long combatCooldownMs; // Default 15 seconds; configurable in config.yml.
-    private final HashMap<UUID, TextColor> previousUsernameColour = new HashMap<>();
-    private final HashMap<UUID, Component> previousPlayerListName = new HashMap<>();
     private final JavaPlugin plugin;
     private final PvpToggle pvpToggle;
     private final CombatTagTracker combatTagTracker;
@@ -49,16 +43,6 @@ public class CombatListener implements Listener {
 
     private void tagPlayer(Player player, long now) {
         UUID playerId = player.getUniqueId();
-        if (!previousUsernameColour.containsKey(playerId)) {
-            previousUsernameColour.put(playerId, player.displayName().color());
-            previousPlayerListName.put(playerId, player.playerListName());
-        }
-
-        player.displayName(player.displayName().color(NamedTextColor.RED));
-        Component tabName = player.playerListName();
-        player.playerListName((tabName == null
-                ? Component.text(player.getName())
-                : tabName).color(NamedTextColor.RED));
         combatTagTracker.tag(player, now);
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
@@ -67,22 +51,7 @@ public class CombatListener implements Listener {
             }
 
             combatTagTracker.remove(playerId);
-            restoreUsernameColour(playerId);
         }, (combatCooldownMs + 49) / 50);
-    }
-
-    private void restoreUsernameColour(UUID playerId) {
-        if (!previousUsernameColour.containsKey(playerId)) {
-            return;
-        }
-
-        TextColor previousColour = previousUsernameColour.remove(playerId);
-        Component originalTabName = previousPlayerListName.remove(playerId);
-        Player player = Bukkit.getPlayer(playerId);
-        if (player != null) {
-            player.displayName(player.displayName().color(previousColour));
-            player.playerListName(originalTabName);
-        }
     }
 
     @EventHandler
@@ -93,7 +62,6 @@ public class CombatListener implements Listener {
             player.setHealth(0);
         }
         combatTagTracker.remove(playerId);
-        restoreUsernameColour(playerId);
     }
 
     @EventHandler
