@@ -1,4 +1,4 @@
-name: first-plugin
+name: GSOC-Events
 version: '${version}'
 
 main: io.github.pmeiggs.GSOCEventsPlugin.GSOCEvents

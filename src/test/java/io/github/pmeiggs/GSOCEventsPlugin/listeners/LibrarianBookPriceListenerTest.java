@@ -37,10 +37,11 @@ class LibrarianBookPriceListenerTest {
     }
 
     @Test
-    void increasesLibrarianEnchantedBookPriceByOneAndAHalf() {
+    void increasesLibrarianEnchantedBookPriceUsingConfiguredMultiplier() {
         MerchantRecipe recipe = acquireTrade(Villager.Profession.LIBRARIAN, Material.ENCHANTED_BOOK, 20);
 
-        assertEquals(30, recipe.getIngredients().get(0).getAmount());
+        int expectedPrice = (int) Math.ceil(20 * pluginConfig.getEnchantedBookPriceMultiplier());
+        assertEquals(expectedPrice, recipe.getIngredients().get(0).getAmount());
         assertEquals(Material.BOOK, recipe.getIngredients().get(1).getType());
     }
 

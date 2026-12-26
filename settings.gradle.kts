@@ -1,1 +1,1 @@
-rootProject.name = "first-plugin"
+rootProject.name = "GSOC-Events"
