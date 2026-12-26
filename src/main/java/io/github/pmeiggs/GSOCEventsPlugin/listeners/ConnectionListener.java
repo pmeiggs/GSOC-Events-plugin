@@ -21,7 +21,7 @@ public class ConnectionListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        event.joinMessage(Component.text(pluginConfig.getJoinMessagePrefix())
+        event.getPlayer().sendMessage(Component.text(pluginConfig.getJoinMessagePrefix())
                 .color(NamedTextColor.GRAY)
                 .append(Component.text(pluginConfig.getJoinMessageSuffix())
                         .decorate(TextDecoration.BOLD)));

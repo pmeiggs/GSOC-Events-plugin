@@ -3,11 +3,11 @@
 pvpEnabled: true
 combatCooldownMs: 15000
 crystalPvpEnabled: false
-netheriteSmithingEnabled: false
-lungeCooldownMs: 30000
+netheriteSmithingEnabled: true
+lungeCooldownMs: 10000
 
 villager-trades:
-  enchanted-book-price-multiplier: 1.5
+  enchanted-book-price-multiplier: 1.35
 
 invisible-kills:
   enabled: true
@@ -21,5 +21,5 @@ max-levels:
     sharpness: 5
 
 messages:
-  join-prefix: "Hi we're making a plugin for events and stuff that you'd like to see on the server."
-  join-suffix: " Please vote for what you'd prefer on the polls on Discord, many thanks!"
+  join-prefix: "This server is ran on a custom plugin"
+  join-suffix: " Feedback would be greatly appreciated"

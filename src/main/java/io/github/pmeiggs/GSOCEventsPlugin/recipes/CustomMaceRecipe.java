@@ -35,7 +35,7 @@ public class CustomMaceRecipe {
                 "ADA"
         );
         recipe.setIngredient('A', Material.NETHER_STAR);
-        recipe.setIngredient('B', Material.DRAGON_EGG);
+        recipe.setIngredient('B', Material.ENCHANTED_GOLDEN_APPLE);
         recipe.setIngredient('C', Material.HEAVY_CORE);
         recipe.setIngredient('D', Material.BREEZE_ROD);
         recipe.setIngredient('E', Material.NETHERITE_INGOT);
